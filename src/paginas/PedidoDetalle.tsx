@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import { AvisoDeError } from "../Aviso";
-import { horaDeSala, soles, verPedido } from "../api";
+import { enviarEntradasDelPedido, horaDeSala, soles, verPedido } from "../api";
 import { useCarga } from "../datos";
+import { EnviarPorCorreo } from "./EnviarPorCorreo";
 
 /**
  * La ficha de un pedido: qué compró, cuánto pagó y en qué estado están sus
@@ -125,6 +126,16 @@ export function PedidoDetalle() {
           {usadas} de {entradas.length} usadas
         </span>
       </header>
+
+      {/* Solo hay algo que mandar si se pagó y queda alguna entrada válida;
+          el servidor lo vuelve a comprobar. */}
+      {p.estado === "PAGADO" && entradas.some((e) => e.estado === "VALIDA") && (
+        <EnviarPorCorreo
+          destinatario={email}
+          explicacion="Lleva el QR de cada entrada válida y el enlace a «Mis entradas»."
+          enviar={(_asunto, mensaje) => enviarEntradasDelPedido(p.codigo, mensaje)}
+        />
+      )}
 
       {entradas.length === 0 ? (
         <p className="aviso">

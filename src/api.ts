@@ -284,6 +284,31 @@ export function verPedido(codigo: string): Promise<FichaDePedido> {
   return pedir<FichaDePedido>(`/api/pedidos/${encodeURIComponent(codigo)}`);
 }
 
+// ─────────────────── Alertas por correo al cliente ───────────────────
+
+/** Lo que contesta el backend tras mandar un correo. */
+export type CorreoEnviado = {
+  destinatario: string;
+  entradas: number;
+  mensaje: string;
+};
+
+/** Reenvía al comprador las entradas válidas de un pedido pagado, con su QR. */
+export function enviarEntradasDelPedido(codigo: string, mensaje: string): Promise<CorreoEnviado> {
+  return pedir<CorreoEnviado>(`/api/pedidos/${encodeURIComponent(codigo)}/correo`, {
+    method: "POST",
+    body: JSON.stringify({ mensaje: mensaje.trim() || null }),
+  });
+}
+
+/** Una alerta por correo a un cliente, con sus entradas de noches próximas. */
+export function alertarCliente(id: number, asunto: string, mensaje: string): Promise<CorreoEnviado> {
+  return pedir<CorreoEnviado>(`/api/clientes/${encodeURIComponent(id)}/alerta`, {
+    method: "POST",
+    body: JSON.stringify({ asunto: asunto.trim() || null, mensaje: mensaje.trim() || null }),
+  });
+}
+
 // ─────────────────────── Caja y arqueos ───────────────────────
 
 export type MetodoDePago = "EFECTIVO" | "TARJETA" | "YAPE" | "PLIN" | "TRANSFERENCIA";

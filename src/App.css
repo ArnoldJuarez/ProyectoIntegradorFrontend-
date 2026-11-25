@@ -1097,6 +1097,31 @@
   }
 }
 
+/* El formulario de enviar entradas por correo, encima de una tabla. */
+.envio-correo {
+  margin-bottom: 1.5rem;
+}
+
+.envio-correo__destino {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.envio-correo__destino strong {
+  color: var(--texto);
+}
+
+/* Un «Cancelar» junto al botón principal: sin relleno, para que no compitan. */
+.formulario__acciones button.boton-secundario,
+.formulario__acciones button.boton-secundario:hover:not(:disabled) {
+  border: 1px solid var(--borde-2);
+  background: transparent;
+  color: var(--texto-2);
+  box-shadow: none;
+}
+
 .formulario__acciones button:disabled,
 .tipo-form__acciones button:disabled {
   background: var(--superficie-3);

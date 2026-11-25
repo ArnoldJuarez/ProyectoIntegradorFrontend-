@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AvisoDeError } from "../Aviso";
 import {
   NOMBRE_DE_CANAL,
   NOMBRE_DE_INTERACCION,
+  alertarCliente,
   horaDeSala,
   soles,
   verCliente,
 } from "../api";
 import { useCarga } from "../datos";
+import { EnviarPorCorreo } from "./EnviarPorCorreo";
 
 /**
  * La ficha de un cliente: quién es, cuánto vale y qué ha pasado con él.
@@ -17,7 +20,10 @@ import { useCarga } from "../datos";
  */
 export function ClienteDetalle() {
   const id = Number(useParams().id);
-  const carga = useCarga(() => verCliente(id), [id]);
+  // Sube tras enviar una alerta: vuelve a pedir la ficha para que el envío
+  // aparezca en el historial.
+  const [version, setVersion] = useState(0);
+  const carga = useCarga(() => verCliente(id), [id, version]);
 
   if (carga.fase === "cargando") return <p className="aviso">Cargando la ficha…</p>;
   if (carga.fase === "error") {
@@ -90,6 +96,18 @@ export function ClienteDetalle() {
           </div>
         )}
       </dl>
+
+      <header className="cabecera">
+        <h2>Alerta por correo</h2>
+      </header>
+
+      <EnviarPorCorreo
+        destinatario={c.email}
+        conAsunto
+        explicacion="Lleva sus entradas de noches próximas, cada una con su QR. Si no tiene ninguna, sale solo el mensaje."
+        enviar={(asunto, mensaje) => alertarCliente(c.id, asunto, mensaje)}
+        alEnviar={() => setVersion((v) => v + 1)}
+      />
 
       <header className="cabecera">
         <h2>Historial</h2>
